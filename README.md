@@ -4,7 +4,7 @@ A comprehensive suite of data analytics sub-agents and skills for Claude Code, p
 
 ## Features
 
-### Sub-Agents
+### Core Sub-Agents
 
 | Agent | Description |
 |-------|-------------|
@@ -15,7 +15,19 @@ A comprehensive suite of data analytics sub-agents and skills for Claude Code, p
 | **DataCleaningAgent** | Missing value handling, outlier treatment, data preprocessing |
 | **DataPipelineAgent** | ETL operations, data transformations, pipeline orchestration |
 
-### Skills
+### Entertainment Industry Agents (Music & Film/TV Streaming)
+
+| Agent | Description |
+|-------|-------------|
+| **DataScientistAgent** | Audio feature analysis, viewership trends, A/B testing, audience segmentation |
+| **DataAnalystAgent** | KPI dashboards, playlist performance, executive reporting, streaming metrics |
+| **DataEngineerAgent** | Spotify/Netflix ETL pipelines, data lake architecture, real-time processing |
+| **PythonProAgent** | Code optimization, streaming data processing, performance profiling |
+| **MLEngineerAgent** | Recommendation systems (collaborative, content-based, hybrid), matrix factorization |
+| **NLPEngineerAgent** | Sentiment analysis for reviews, text classification, content tagging |
+| **DatabaseOptimizerAgent** | Query optimization, partitioning strategies, large-scale viewership data |
+
+### Core Skills
 
 | Skill | Description |
 |-------|-------------|
@@ -27,6 +39,13 @@ A comprehensive suite of data analytics sub-agents and skills for Claude Code, p
 | **ReportingSkill** | Generate text, markdown, and HTML reports |
 | **AggregationSkill** | Group by, pivot tables, rolling aggregations |
 | **SamplingSkill** | Random, stratified, bootstrap sampling |
+
+### Entertainment Industry Skills
+
+| Skill | Description |
+|-------|-------------|
+| **StreamingSkill** | Music/video streaming analytics - play counts, listen time, watch patterns |
+| **RecommendationSkill** | Quick recommendations - similar items, trending, personalized suggestions |
 
 ## Installation
 
@@ -181,6 +200,93 @@ print(f"Pipeline completed: {result.steps_completed}/{result.total_steps} steps"
 pipeline.export("processed_data.parquet")
 ```
 
+### Entertainment Industry - Music Streaming Analytics
+
+```python
+from src.agents import DataScientistAgent, MLEngineerAgent
+from src.skills import StreamingSkill, RecommendationSkill
+import pandas as pd
+
+# Music streaming data
+tracks_df = pd.read_csv("spotify_tracks.csv")
+plays_df = pd.read_csv("user_plays.csv")
+
+# Audio feature analysis
+data_scientist = DataScientistAgent()
+data_scientist.data = tracks_df
+audio_analysis = data_scientist.analyze_audio_features(
+    features=["danceability", "energy", "valence", "tempo"]
+)
+print(audio_analysis.data["clusters"])
+
+# Streaming metrics
+streaming = StreamingSkill()
+plays_result = streaming.execute(
+    "play_counts",
+    df=plays_df,
+    item_col="track_id"
+)
+print(plays_result.data["total_plays"])
+
+# Get recommendations
+recommender = RecommendationSkill()
+similar = recommender.execute(
+    "similar_items",
+    df=tracks_df,
+    item_id="track_123",
+    item_col="track_id",
+    feature_cols=["danceability", "energy", "valence"]
+)
+print(similar.data["recommendations"])
+```
+
+### Entertainment Industry - Film/TV Streaming Analytics
+
+```python
+from src.agents import DataAnalystAgent, NLPEngineerAgent, DatabaseOptimizerAgent
+from src.skills import RecommendationSkill
+import pandas as pd
+
+# Load Netflix-style data
+viewership_df = pd.read_csv("viewership.csv")
+reviews_df = pd.read_csv("reviews.csv")
+
+# KPI Dashboard
+analyst = DataAnalystAgent()
+analyst.data = viewership_df
+dashboard = analyst.create_streaming_dashboard(
+    metrics=["watch_time", "completion_rate", "retention"],
+    dimensions=["genre", "release_year"]
+)
+print(dashboard.data["kpis"])
+
+# Sentiment analysis on reviews
+nlp = NLPEngineerAgent()
+nlp.data = reviews_df
+sentiment = nlp.analyze_sentiment(text_column="review_text")
+print(f"Average sentiment: {sentiment.data['overall_sentiment']}")
+
+# Database optimization for large-scale data
+db_optimizer = DatabaseOptimizerAgent()
+db_optimizer.data = viewership_df
+optimization_plan = db_optimizer.suggest_optimizations(
+    query_patterns=["time_series", "aggregation", "join"]
+)
+print(optimization_plan.data["recommendations"])
+
+# Personalized recommendations
+recommender = RecommendationSkill()
+personalized = recommender.execute(
+    "for_you",
+    df=viewership_df,
+    user_id="user_456",
+    user_col="user_id",
+    item_col="title_id",
+    rating_col="watch_percentage"
+)
+print(personalized.data["recommendations"])
+```
+
 ## Claude Code Commands
 
 This repository includes custom slash commands for Claude Code:
@@ -212,34 +318,53 @@ data-analytics-claude/
 ├── src/
 │   ├── agents/
 │   │   ├── __init__.py
-│   │   ├── base.py              # Base agent class
-│   │   ├── exploration.py       # Data exploration agent
-│   │   ├── visualization.py     # Visualization agent
-│   │   ├── statistical.py       # Statistical analysis agent
-│   │   ├── machine_learning.py  # ML agent
-│   │   ├── cleaning.py          # Data cleaning agent
-│   │   └── pipeline.py          # Pipeline agent
+│   │   ├── base.py                # Base agent class
+│   │   │
+│   │   │  # Core Analytics Agents
+│   │   ├── exploration.py         # Data exploration agent
+│   │   ├── visualization.py       # Visualization agent
+│   │   ├── statistical.py         # Statistical analysis agent
+│   │   ├── machine_learning.py    # ML agent
+│   │   ├── cleaning.py            # Data cleaning agent
+│   │   ├── pipeline.py            # Pipeline agent
+│   │   │
+│   │   │  # Entertainment Industry Agents
+│   │   ├── data_scientist.py      # Audio/viewership analytics
+│   │   ├── data_analyst.py        # KPI dashboards & metrics
+│   │   ├── data_engineer.py       # Spotify/Netflix ETL
+│   │   ├── python_pro.py          # Code optimization
+│   │   ├── ml_engineer.py         # Recommendation systems
+│   │   ├── nlp_engineer.py        # Sentiment analysis
+│   │   └── database_optimizer.py  # Large-scale data handling
+│   │
 │   ├── skills/
 │   │   ├── __init__.py
-│   │   ├── base_skill.py        # Base skill class
-│   │   ├── csv_skill.py         # CSV operations
-│   │   ├── excel_skill.py       # Excel operations
-│   │   ├── sql_skill.py         # SQL operations
-│   │   ├── json_skill.py        # JSON operations
-│   │   ├── profiling_skill.py   # Data profiling
-│   │   ├── reporting_skill.py   # Report generation
-│   │   ├── aggregation_skill.py # Data aggregation
-│   │   └── sampling_skill.py    # Data sampling
+│   │   ├── base_skill.py          # Base skill class
+│   │   │
+│   │   │  # Core Data Skills
+│   │   ├── csv_skill.py           # CSV operations
+│   │   ├── excel_skill.py         # Excel operations
+│   │   ├── sql_skill.py           # SQL operations
+│   │   ├── json_skill.py          # JSON operations
+│   │   ├── profiling_skill.py     # Data profiling
+│   │   ├── reporting_skill.py     # Report generation
+│   │   ├── aggregation_skill.py   # Data aggregation
+│   │   ├── sampling_skill.py      # Data sampling
+│   │   │
+│   │   │  # Entertainment Industry Skills
+│   │   ├── streaming_skill.py     # Streaming analytics
+│   │   └── recommendation_skill.py # Recommendation utilities
+│   │
 │   └── utils/
 │       ├── __init__.py
-│       ├── data_utils.py        # Data utilities
-│       ├── validation.py        # Data validation
-│       └── formatters.py        # Output formatting
+│       ├── data_utils.py          # Data utilities
+│       ├── validation.py          # Data validation
+│       └── formatters.py          # Output formatting
 ├── .claude/
-│   └── commands/                # Claude Code slash commands
-├── examples/                    # Usage examples
-├── tests/                       # Test suite
-├── pyproject.toml              # Project configuration
+│   └── commands/                  # Claude Code slash commands
+├── examples/                      # Usage examples
+├── tests/                         # Test suite
+├── pyproject.toml                 # Project configuration
 └── README.md
 ```
 
